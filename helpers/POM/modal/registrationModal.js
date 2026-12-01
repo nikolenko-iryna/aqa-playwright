@@ -9,10 +9,6 @@ export class RegistrationModal extends Root {
     return this.getElement('.hero-descriptor_btn');
   }
 
-  get modalTitle() {
-    return this.getElement('.modal-title');
-  }
-
   get nameField() {
     return this.getElement('#signupName');
   }
@@ -59,3 +55,4 @@ export class RegistrationModal extends Root {
     await this.repeatPasswordField.press('Tab');
   }
 }
+
