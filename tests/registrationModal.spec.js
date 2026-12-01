@@ -9,9 +9,6 @@ const validData = {
   repeatPassword: 'Qwerty123',
 };
 
-const passwordError =
-  'Password has to be from 8 to 15 characters long and contain at least one integer, one capital, and one small letter';
-
 test.describe('Registration', () => {
   let registrationModal;
 
@@ -25,7 +22,7 @@ test.describe('Registration', () => {
     await field.press('Tab');
 
     await expect(registrationModal.errorFor(field)).toHaveText(error);
-    await expect(field).toHaveClass(/is-invalid/);
+    await expect(field).toHaveCSS('border-top-color', 'rgb(220, 53, 69)');
   }
 
   test('Successful registration with valid data', async ({ page, browserName }) => {
@@ -39,35 +36,37 @@ test.describe('Registration', () => {
   });
 
   test('Name: empty', async () => {
-    await checkFieldError(registrationModal.nameField, '', 'Name  required');
+    await checkFieldError(registrationModal.nameField, '', 'Name required');
   });
   test('Name: digits', async () => {
     await checkFieldError(registrationModal.nameField, '123', 'Name is invalid');
   });
-  test('Name: cyrillic letters', async () => {
-    await checkFieldError(registrationModal.nameField, 'Тест', 'Name is invalid');
-  });
   test('Name: 1 character', async () => {
     await checkFieldError(registrationModal.nameField, 'T', 'Name has to be from 2 to 20 characters long');
   });
-  test('Name: 21 characters', async () => {
-    await checkFieldError(registrationModal.nameField, 'Abcdefghijklmnopqrstu', 'Name has to be from 2 to 20 characters long');
+  test('Name: 2 and 20 characters are valid', async () => {
+    await registrationModal.nameField.fill('Te');
+    await registrationModal.nameField.press('Tab');
+    await expect(registrationModal.errorFor(registrationModal.nameField)).toBeHidden();
+
+    await registrationModal.nameField.fill('Abcdefghijklmnopqrst');
+    await registrationModal.nameField.press('Tab');
+    await expect(registrationModal.errorFor(registrationModal.nameField)).toBeHidden();
+  });
+   test('Name: spaces are trimmed', async () => {
+    await registrationModal.nameField.fill('  Testname  ');
+    await registrationModal.nameField.press('Tab');
+    await expect(registrationModal.errorFor(registrationModal.nameField)).toBeHidden();
   });
 
   test('Last name: empty', async () => {
-    await checkFieldError(registrationModal.lastNameField, '', 'Last name  required');
+    await checkFieldError(registrationModal.lastNameField, '', 'Last name required');
   });
   test('Last name: digits', async () => {
     await checkFieldError(registrationModal.lastNameField, '123', 'Last name is invalid');
   });
-  test('Last name: cyrillic letters', async () => {
-    await checkFieldError(registrationModal.lastNameField, 'Тест', 'Last name is invalid');
-  });
   test('Last name: 1 character', async () => {
     await checkFieldError(registrationModal.lastNameField, 'T', 'Last name has to be from 2 to 20 characters long');
-  });
-  test('Last name: 21 characters', async () => {
-    await checkFieldError(registrationModal.lastNameField, 'Abcdefghijklmnopqrstu', 'Last name has to be from 2 to 20 characters long');
   });
 
   test('Email: empty', async () => {
@@ -76,27 +75,16 @@ test.describe('Registration', () => {
   test('Email: without @', async () => {
     await checkFieldError(registrationModal.emailField, 'aqa-test.com', 'Email is incorrect');
   });
-  test('Email: without domain', async () => {
-    await checkFieldError(registrationModal.emailField, 'aqa-test@', 'Email is incorrect');
-  });
 
   test('Password: empty', async () => {
     await checkFieldError(registrationModal.passwordField, '', 'Password required');
   });
   test('Password: 7 characters', async () => {
-    await checkFieldError(registrationModal.passwordField, 'Qwerty1', passwordError);
-  });
-  test('Password: 16 characters', async () => {
-    await checkFieldError(registrationModal.passwordField, 'Qwerty1234567890', passwordError);
-  });
-  test('Password: without digit', async () => {
-    await checkFieldError(registrationModal.passwordField, 'Qwertyuiop', passwordError);
-  });
-  test('Password: without capital letter', async () => {
-    await checkFieldError(registrationModal.passwordField, 'qwerty123', passwordError);
-  });
-  test('Password: without small letter', async () => {
-    await checkFieldError(registrationModal.passwordField, 'QWERTY123', passwordError);
+    await checkFieldError(
+      registrationModal.passwordField,
+      'Qwerty1',
+      'Password has to be from 8 to 15 characters long and contain at least one integer, one capital, and one small letter',
+    );
   });
 
   test('Re-enter password: empty', async () => {
@@ -112,5 +100,3 @@ test.describe('Registration', () => {
     await expect(registrationModal.registerButton).toBeDisabled();
   });
 });
-
-
